@@ -1,0 +1,37 @@
+name: run-pipeline
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["product_assets/**"]
+
+concurrency: run-pipeline
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      BQ_LOCATION: ${{ vars.BQ_LOCATION || 'US' }}
+      DBT_SCHEMA: dwh_prod
+      DAGSTER_HOME: /tmp/dagster_home
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - run: pip install -r requirements.txt
+      - run: mkdir -p "$DAGSTER_HOME"
+      - name: Build the dbt manifest
+        run: dbt parse
+        working-directory: product_assets/dbt_dwh_assets
+      - run: dagster asset materialize -m product_assets.dagster_assets.dagster_assets.definitions --select "*"
