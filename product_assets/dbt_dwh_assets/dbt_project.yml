@@ -3,6 +3,8 @@
 # and underscores. A good package name should reflect your organization's
 # name or the intended use of these models
 name: 'dbt_dwh_assets'
+query-comment:
+  job-label: True
 version: '1.0.0'
 
 # This setting configures which "profile" dbt uses for this project.
@@ -31,6 +33,16 @@ clean-targets:         # directories to be removed by `dbt clean`
 # files using the `{{ config(...) }}` macro.
 models:
   dbt_dwh_assets:
-    # Config indicated by + and applies to all files under models/example/
-    example:
+    staging:
       +materialized: view
+      +schema: staging
+    curated:
+      +materialized: view
+      +schema: curated
+    product:
+      +materialized: view
+      +schema: prod
+      
+seeds:
+  dbt_dwh_assets:
+    +schema: src

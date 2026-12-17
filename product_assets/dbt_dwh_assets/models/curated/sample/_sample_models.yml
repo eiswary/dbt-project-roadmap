@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: stg_sample_events
+    description: Typed view over the sample_events seed.
+  - name: fct_sample_events
+    description: One row per event. Incremental merge that reloads the last lookback_days.
+    columns:
+      - name: event_id
+        description: Unique event key.
+        data_tests:
+          - not_null
+          - unique
+      - name: event_date
+        data_tests:
+          - not_null
+      - name: category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['alpha', 'beta', 'gamma']
