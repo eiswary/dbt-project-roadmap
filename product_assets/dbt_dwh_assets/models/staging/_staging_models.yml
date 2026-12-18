@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: stg_chicago_taxi_trips
+    description: >
+      Bigquery kaggle chicago taxi datasets, partitioned on date for lower bq cost
+    # to be set if dagster can be setup
+    # config:
+    #   tags: ['daily']
+    #   meta:
+    #     dagster:
+    #       group: daily_dwh_utc2
+    columns:
+          - name: unique_key
+            description: > 
+              Trip id from the source. One row per value. 
+              Contain duplicate at source, hence deduped here
+            tests:
+              - unique:
+                  config:
+                    where: "trip_start_date >= '2018-01-01'"
+              - not_null:
+                  config:
+                    where: "trip_start_date >= '2018-01-01'"
+
+          - name: taxi_id
+            description: > 
+              Hashed medallion. Identifies a cab, and not a driver level indicator.
+              One cab can be shared by multiple drivers - hence the reason some taxi_id
+              have abnormal shift time (>12 hours)
+            tests:
+            - not_null:
+                config:
+                  where: "trip_start_date >= '2018-01-01'"
+
+          - name: trip_start_timestamp
+            description: >
+              Trip start, Chicago local time, rounded to 15 minutes. 
+              Empty time may mean the trip lasted <15 minutes
+            tests:
+              - not_null:
+                  config:
+                    where: "trip_start_date >= '2018-01-01'"
+
+          - name: trip_start_date
+            description: >
+              Calendar day of the trip start (DATE). The partition and filter column.
+            tests:
+              - not_null:
+                  config:
+                    where: "trip_start_date >= '2018-01-01'"
