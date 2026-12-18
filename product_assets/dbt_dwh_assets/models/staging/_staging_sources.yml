@@ -1,0 +1,46 @@
+version: 2
+
+sources:
+  - name: dwh_ingestion
+    database: dbt-project-roadmap-518004
+    schema: dwh_ingestion
+    tables:
+      - name: raw_chicago__taxi_trips
+        description: >
+          Raw Chicago taxi trips as ingested. Contains exact duplicate rows by
+          unique_key, based on a sample check of 1-3 Jan 2023 data.
+        columns:
+          - name: unique_key
+            description: >
+              Trip identifier. Not unique in the raw table. Columns are listed
+              so that any future schema change can be evaluated.
+          - name: trip_start_timestamp
+          - name: trip_end_timestamp
+          - name: trip_seconds
+          - name: trip_miles
+          - name: pickup_census_tract
+          - name: dropoff_census_tract
+          - name: pickup_community_area
+          - name: dropoff_community_area
+          - name: fare
+          - name: tips
+          - name: tolls
+          - name: extras
+          - name: trip_total
+          - name: company
+          - name: payment_type
+          - name: pickup_latitude
+          - name: pickup_longitude
+          - name: dropoff_latitude
+          - name: dropoff_longitude
+          - name: ingestion_time
+
+  - name: geo_us_boundaries
+    database: bigquery-public-data
+    schema: geo_us_boundaries
+    tables:
+      - name: zip_codes
+      - name: city
+      - name: county
+      - name: state_name
+      - name: zip_code_geom
