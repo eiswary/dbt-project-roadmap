@@ -32,6 +32,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: mkdir -p "$DAGSTER_HOME"
       - name: Build the dbt manifest
-        run: dbt parse
+        run: |
+          dbt deps
+          dbt parse
         working-directory: product_assets/dbt_dwh_assets
       - run: dagster asset materialize -m product_assets.dagster_assets.dagster_assets.definitions --select "*"
