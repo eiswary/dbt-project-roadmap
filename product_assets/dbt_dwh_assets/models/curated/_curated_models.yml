@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: fct_trip_label
+    description: >
+      Label for trips that are excluded or need special handling in reports
+    columns:
+      - name: unique_key
+        tests:
+          - unique

@@ -39,6 +39,9 @@ jobs:
           workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
       - run: pip install -r requirements.txt
+      - name: dbt deps
+        working-directory: ${{ env.DBT_DIR }}
+        run: dbt deps
       - name: dbt build twice (first = full build, second = incremental path)
         working-directory: ${{ env.DBT_DIR }}
         run: |
