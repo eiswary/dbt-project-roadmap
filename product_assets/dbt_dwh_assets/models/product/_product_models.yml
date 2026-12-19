@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: mart_cab_days
+    description: >
+      Cab level metrics. Updates incrementally for last 7days
+      Only keeps metrics for cabs with any trips on the date
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - report_date
+            - taxi_id

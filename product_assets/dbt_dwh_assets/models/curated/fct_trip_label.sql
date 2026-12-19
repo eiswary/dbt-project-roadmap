@@ -4,6 +4,8 @@
    else "date_sub(date_sub(current_date('Asia/Singapore'), interval 4 year), interval 1 day)"
 %}
 
+--POTENTIAL FOR CHANGING INTO SCD2 TO REDUCE AMBIGUITY WHEN L7D METRICS CHANGE
+--BUT JOIN DOWNSTREAM WILL NEED TO BE UPDATED THEN
 {{ config(
     materialized='incremental',
     incremental_strategy='insert_overwrite',
@@ -15,23 +17,24 @@
     cluster_by=['taxi_id']
 ) }}
 
-with trip_label as (
-    select
+WITH trip_label AS (
+    SELECT
         unique_key,
         taxi_id,
         trip_start_date,
-        case
-            when trip_end_timestamp < trip_start_timestamp
-                then 'end_time_before_start_time'
-        end as is_excluded_reason
-    from {{ ref('stg_chicago_taxi_trips') }}
-    where trip_start_date >= '2018-01-01'
-      and trip_start_date <= {{ anchor }}
-      {% if is_incremental() %}
-      and trip_start_date >= date_sub({{ anchor }}, interval {{ lookback_days }} day)
-      {% endif %}
+        CASE
+            WHEN trip_end_timestamp < trip_start_timestamp
+                THEN 'end_time_before_start_time'
+        END AS is_excluded_reason
+    FROM {{ ref('stg_chicago_taxi_trips') }}
+    WHERE
+        trip_start_date >= '2018-01-01'
+        AND trip_start_date <= {{ anchor }}
+        {% if is_incremental() %}
+            AND trip_start_date >= DATE_SUB({{ anchor }}, INTERVAL {{ lookback_days }} DAY)
+        {% endif %}
 )
 
-select *
-from trip_label
-where is_excluded_reason is not null
+SELECT *
+FROM trip_label
+WHERE is_excluded_reason IS NOT NULL
