@@ -37,7 +37,7 @@ base AS (
         h.holiday_name
     FROM {{ ref('stg_chicago_taxi_trips') }} AS s
     LEFT JOIN {{ ref('dim_us_holiday') }} AS h
-        ON s.trip_start_date = h.holiday_date
+        ON s.trip_start_date = h.primary_date
     WHERE
         s.trip_start_date > DATE_SUB({{ anchor }}, INTERVAL {{ window_years }} YEAR)
         AND s.trip_start_date <= {{ anchor }}
@@ -73,13 +73,13 @@ SELECT
     report_date,
     dimension,
     dimension_value,
+    taxi_id,
     COUNT(*) AS trips,
     SUM(trip_total) AS revenue,
     SUM(fare) AS fare,
     SUM(tips) AS tips,
     SUM(tolls) AS tolls,
     SUM(extras) AS extras,
-    SUM(trip_miles) AS trip_miles,
-    COUNT(DISTINCT taxi_id) AS cabs
+    SUM(trip_miles) AS trip_miles
 FROM segmented
-GROUP BY report_date, dimension, dimension_value
+GROUP BY report_date, dimension, dimension_value, taxi_id

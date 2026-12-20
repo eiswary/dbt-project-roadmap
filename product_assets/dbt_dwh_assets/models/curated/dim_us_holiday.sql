@@ -2,6 +2,9 @@
     materialized='view',
 ) }}
 
+WITH
+
+us_holidays AS (
 SELECT
     region,
     holiday_name,
@@ -15,4 +18,13 @@ SELECT
         ELSE primary_date
     END AS observed_date
 FROM {{ source('bq_public_ml_datasets', 'holidays_and_events_for_forecasting') }}
-WHERE region = 'US'
+WHERE region = 'US')
+
+    SELECT 
+    region,
+    primary_date,
+    observed_date,
+    STRING_AGG(DISTINCT holiday_name, ', ' ORDER BY holiday_name) AS holiday_name
+    FROM us_holidays
+    group by 1,2,3
+
