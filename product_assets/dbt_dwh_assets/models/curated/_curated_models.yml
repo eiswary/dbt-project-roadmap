@@ -13,7 +13,7 @@ models:
     description: >
       Holiday dates from bq ml dataset
     columns:
-      - name: holiday_date
+      - name: primary_date
         tests:
           - unique
           - not_null
