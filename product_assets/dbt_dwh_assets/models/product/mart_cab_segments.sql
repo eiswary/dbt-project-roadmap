@@ -15,36 +15,36 @@
         'data_type': 'date',
         'granularity': 'day'
     },
-    cluster_by=['dimension', 'value']
+    cluster_by=['dimension', 'dimension_value']
 ) }}
 
 WITH
 
 base AS (
     SELECT
-        trip_start_date AS report_date,
-        taxi_id,
-        trip_total,
-        fare,
-        tips,
-        tolls,
-        extras,
-        trip_miles,
-        company,
-        payment_type,
-        pickup_zip_code,
-        dropoff_zip_code,
+        s.trip_start_date AS report_date,
+        s.taxi_id,
+        s.trip_total,
+        s.fare,
+        s.tips,
+        s.tolls,
+        s.extras,
+        s.trip_miles,
+        s.company,
+        s.payment_type,
+        s.pickup_zip_code,
+        s.dropoff_zip_code,
         h.holiday_name
-    FROM {{ ref('stg_chicago_taxi_trips') }} s
+    FROM {{ ref('stg_chicago_taxi_trips') }} AS s
     LEFT JOIN {{ ref('dim_us_holiday') }} AS h
-    ON s.trip_start_date = h.holiday_date 
+        ON s.trip_start_date = h.holiday_date
     WHERE
-        trip_start_date > DATE_SUB({{ anchor }}, INTERVAL {{ window_years }} YEAR)
-        AND trip_start_date <= {{ anchor }}
+        s.trip_start_date > DATE_SUB({{ anchor }}, INTERVAL {{ window_years }} YEAR)
+        AND s.trip_start_date <= {{ anchor }}
         {% if is_incremental() %}
-            AND trip_start_date >= DATE_SUB({{ anchor }}, INTERVAL {{ lookback_days }} DAY)
+            AND s.trip_start_date >= DATE_SUB({{ anchor }}, INTERVAL {{ lookback_days }} DAY)
         {% endif %}
-        AND taxi_id IS NOT NULL
+        AND s.taxi_id IS NOT NULL
 ),
 
 segmented AS (
@@ -58,10 +58,10 @@ segmented AS (
         b.extras,
         b.trip_miles,
         seg.dimension,
-        seg.value
+        seg.dimension_value
     FROM base AS b,
         UNNEST([
-            STRUCT('company' AS dimension, COALESCE(b.company, '(none)') AS value),
+            STRUCT('company' AS dimension, COALESCE(b.company, '(none)') AS dimension_value),
             STRUCT('payment_type', COALESCE(b.payment_type, '(none)')),
             STRUCT('pickup_zipcode', COALESCE(CAST(b.pickup_zip_code AS STRING), '(none)')),
             STRUCT('dropoff_zipcode', COALESCE(CAST(b.dropoff_zip_code AS STRING), '(none)')),
@@ -72,7 +72,7 @@ segmented AS (
 SELECT
     report_date,
     dimension,
-    value,
+    dimension_value,
     COUNT(*) AS trips,
     SUM(trip_total) AS revenue,
     SUM(fare) AS fare,
@@ -80,6 +80,6 @@ SELECT
     SUM(tolls) AS tolls,
     SUM(extras) AS extras,
     SUM(trip_miles) AS trip_miles,
-    COUNT(DISTINCT taxi_id) AS cabs   -- distinct within this one slice, do not add across values
+    COUNT(DISTINCT taxi_id) AS cabs
 FROM segmented
-GROUP BY report_date, dimension, value
+GROUP BY report_date, dimension, dimension_value
