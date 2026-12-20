@@ -14,5 +14,5 @@ SELECT
         WHEN 1 THEN DATE_ADD(primary_date, INTERVAL 1 DAY)
         ELSE primary_date
     END AS observed_date
-FROM {{ source('bq_public_ml', 'holidays_and_events_for_forecasting') }}
+FROM {{ source('bq_public_ml_datasets', 'holidays_and_events_for_forecasting') }}
 WHERE region = 'US'
