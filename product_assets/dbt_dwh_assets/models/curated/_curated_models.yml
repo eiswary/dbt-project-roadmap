@@ -8,3 +8,12 @@ models:
       - name: unique_key
         tests:
           - unique
+
+  - name: dim_holiday
+    description: >
+      Manual list of holiday dates. One row per date.
+    columns:
+      - name: holiday_date
+        tests:
+          - unique
+          - not_null
