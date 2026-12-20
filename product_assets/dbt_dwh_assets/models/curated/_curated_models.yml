@@ -9,9 +9,9 @@ models:
         tests:
           - unique
 
-  - name: dim_holiday
+  - name: dim_us_holiday
     description: >
-      Manual list of holiday dates. One row per date.
+      Holiday dates from bq ml dataset
     columns:
       - name: holiday_date
         tests:
