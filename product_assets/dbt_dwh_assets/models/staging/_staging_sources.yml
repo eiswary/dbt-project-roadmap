@@ -44,3 +44,10 @@ sources:
       - name: county
       - name: state_name
       - name: zip_code_geom
+
+  - name: bq_public_ml_datasets
+    database: bigquery-public-data
+    schema: ml_datasets
+    tables:
+      - name: holidays_and_events_for_forecasting
+        description: Google public table of holidays and events by region, used to build dim_us_holiday.

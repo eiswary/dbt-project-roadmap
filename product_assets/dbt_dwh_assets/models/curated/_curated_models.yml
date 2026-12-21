@@ -8,3 +8,12 @@ models:
       - name: unique_key
         tests:
           - unique
+
+  - name: dim_us_holiday
+    description: >
+      Holiday dates from bq ml dataset
+    columns:
+      - name: primary_date
+        tests:
+          - unique
+          - not_null

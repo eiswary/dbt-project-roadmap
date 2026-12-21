@@ -10,3 +10,16 @@ models:
           combination_of_columns:
             - report_date
             - taxi_id
+
+  - name: mart_cab_segments
+    description: >
+      Cab level metrics. Segmented by attributes - 
+      including country, holiday indicator and pyament type
+    columns:
+          - name: dimension
+            tests:
+              - accepted_values:
+                  values: ['company', 'payment_type', 'pickup_zipcode', 'dropoff_zipcode', 'is_holiday']
+          - name: dimension_value
+            tests:
+              - not_null

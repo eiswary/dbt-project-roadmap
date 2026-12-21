@@ -15,7 +15,8 @@
             'data_type': 'date',
             'granularity': 'day'
         },
-    cluster_by=['taxi_id']
+    cluster_by=['taxi_id'],
+    on_schema_change='append_new_columns'
 ) }}
 
 WITH
@@ -27,6 +28,7 @@ cab_cte AS (
         trip_start_timestamp,
         trip_end_timestamp,
         trip_total,
+        tips,
         TIMESTAMP_ADD(
             trip_start_timestamp,
             INTERVAL IF(trip_seconds > 0, trip_seconds, 0) SECOND
@@ -58,6 +60,7 @@ SELECT
     SAFE_DIVIDE(SUM(is_trip_with_duration), COUNT(*)) AS duration_coverage,
     SUM(trip_seconds) AS trip_seconds,
     SUM(trip_total) AS revenue,
+    SUM(tips) AS tips,
     MIN(trip_start_timestamp) AS first_start_at,
     MAX(trip_end_timestamp) AS last_end_at_raw,
     MAX(trip_end_timestamp_calc) AS last_end_at_calc,
