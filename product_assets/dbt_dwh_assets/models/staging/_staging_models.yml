@@ -49,3 +49,10 @@ models:
               - not_null:
                   config:
                     where: "trip_start_date >= '2018-01-01'"
+          - name: trip_seconds
+            description: >
+              Time of the trip in seconds.
+            tests:
+              - dbt_utils.accepted_range:
+                  min_value: 0
+                  max_value: 86400
