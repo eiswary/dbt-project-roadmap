@@ -2,6 +2,7 @@
 {% set lookback_days = var('lookback_days', 14) %}
 {% set anchor_years = var('anchor_years', 4) %}   -- how far back the replay anchor sits from today
 {% set window_years = var('window_years', 4) %}
+{% set break_minutes = var('break_hours', 8) * 60 %}
 
 {% set anchor = "date('" ~ run_date ~ "')" if run_date
    else "date_sub(date_sub(current_date('Asia/Singapore'), interval " ~ anchor_years ~ " year), interval 1 day)"
@@ -48,7 +49,15 @@ cab_cte AS (
 trips AS (
     SELECT
         *,
-        TIMESTAMP_DIFF(trip_end_timestamp_calc, trip_end_timestamp, MINUTE) AS end_diff_minutes
+        TIMESTAMP_DIFF(trip_end_timestamp_calc, trip_end_timestamp, MINUTE) AS end_diff_minutes,
+        TIMESTAMP_DIFF(
+            trip_start_timestamp,
+            --the latest known trip end time before this row
+            MAX(trip_end_timestamp_calc) OVER (
+                PARTITION BY report_date, taxi_id
+                ORDER BY trip_start_timestamp, trip_end_timestamp_calc ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
+            ), MINUTE
+        ) AS intraday_trip_gap_minute
     FROM cab_cte
 )
 
@@ -64,6 +73,7 @@ SELECT
     MIN(trip_start_timestamp) AS first_start_at,
     MAX(trip_end_timestamp) AS last_end_at_raw,
     MAX(trip_end_timestamp_calc) AS last_end_at_calc,
+    GREATEST(COALESCE(MAX(intraday_trip_gap_minute), 0), 0) AS max_intraday_break_minutes,
     COUNTIF(ABS(end_diff_minutes) > 60) AS trips_end_mismatch
 FROM trips
 GROUP BY report_date, taxi_id
